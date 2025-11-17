@@ -8,6 +8,24 @@ A minimalist personal habit tracking application built with React, Express, and 
 
 Preferred communication style: Simple, everyday language.
 
+## Project Status
+
+**Current Version**: MVP Complete ✅  
+**Last Updated**: November 17, 2025
+
+**Deployment Status**: Ready for publishing
+- All core features implemented and tested
+- End-to-end tests passed successfully
+- In-memory storage functional (PostgreSQL schema prepared for production)
+
+**Recent Changes** (November 17, 2025)
+- ✅ Implemented frequency-aware completion rate calculations (daily/weekly/monthly habits)
+- ✅ Fixed overall streak calculation to represent consecutive days with ANY habit completion
+- ✅ Corrected per-habit streak calculations for consistent behavior
+- ✅ All statistics now properly respect habit frequency settings
+- ✅ Comprehensive end-to-end testing completed successfully
+- ✅ Fixed navigation component to remove nested anchor tag warnings
+
 ## System Architecture
 
 ### Frontend Architecture
@@ -98,3 +116,32 @@ Preferred communication style: Simple, everyday language.
 **Validation**
 - Zod - Schema validation for API inputs and outputs
 - drizzle-zod - Integration between Drizzle schemas and Zod validators
+
+### Statistics & Streak Calculation
+
+**Streak Logic**
+- **Per-Habit Current Streak**: Consecutive days from today/yesterday backward where the habit was completed
+  - Breaks when a day is skipped (no completion for that habit)
+  - Returns to 0 if no completions exist or if today/yesterday have no completion
+- **Per-Habit Longest Streak**: Historical maximum consecutive days for that habit
+- **Overall Current Streak**: Consecutive days (from today/yesterday backward) where ANY habit was completed
+  - User-level metric representing consistent engagement with the habit tracking system
+  - Calculated from unique completion dates across all habits
+- **Overall Longest Streak**: Historical maximum consecutive days with any activity
+
+**Completion Rate Calculation (Frequency-Aware)**
+- **Daily Habits**: `completions / days since created` × 100%
+  - Expected completions = number of calendar days since habit creation (including today)
+- **Weekly Habits**: `completions / calendar weeks since created` × 100%
+  - Expected completions = number of calendar weeks since habit creation (using differenceInCalendarWeeks)
+- **Monthly Habits**: `completions / calendar months since created` × 100%
+  - Expected completions = number of calendar months since habit creation (using differenceInCalendarMonths)
+- **Overall Completion Rate**: `total completions / total expected completions` × 100%
+  - Aggregates frequency-aware expected values across all habits
+  - Prevents distortion from mixing different frequency types
+- All rates capped at 100% (cannot exceed perfect completion)
+
+**Date Handling**
+- All dates normalized to midnight UTC using format + parseISO from date-fns
+- Streak calculations use string comparison of YYYY-MM-DD dates for adjacent day detection
+- Prevents timezone drift and ensures consistent behavior across environments
